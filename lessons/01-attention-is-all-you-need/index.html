@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Lesson 1: Attention Is All You Need</title>
+    <link rel="stylesheet" href="../../assets/styles.css" />
+  </head>
+  <body class="lesson-body">
+    <header class="topbar">
+      <a class="brand" href="../../index.html">Modern LLM Course</a>
+      <nav aria-label="Lesson navigation">
+        <a href="#intuition">Intuition</a>
+        <a href="#mechanism">Mechanism</a>
+        <a href="#quiz">Prompts</a>
+      </nav>
+    </header>
+
+    <main class="lesson-main">
+      <section class="hero lesson-hero">
+        <div class="hero-copy">
+          <p class="eyebrow">Lesson 1 · 30-60 minutes</p>
+          <h1>Attention Is All You Need</h1>
+          <p>
+            Learn the core idea behind self-attention: every token builds a new representation
+            by deciding which other tokens matter for the current computation.
+          </p>
+          <div class="lesson-meta">
+            <span>Self-attention</span>
+            <span>Scaled dot-product</span>
+            <span>Multi-head</span>
+            <span>Positional encoding</span>
+          </div>
+        </div>
+        <div class="hero-visual" aria-hidden="true">
+          <div class="token-row">
+            <span>The</span><span>bank</span><span>raised</span><span>rates</span>
+          </div>
+          <div class="attention-plane">
+            <span style="--x: 15%; --y: 20%; --s: 1"></span>
+            <span style="--x: 42%; --y: 30%; --s: 1.25"></span>
+            <span style="--x: 58%; --y: 54%; --s: 0.85"></span>
+            <span style="--x: 78%; --y: 38%; --s: 1.05"></span>
+            <i style="--r: 8deg"></i>
+            <i style="--r: -18deg"></i>
+            <i style="--r: 38deg"></i>
+          </div>
+        </div>
+      </section>
+
+      <section id="problem" class="lesson-section">
+        <aside>
+          Before Transformers, sequence models usually processed text step by step. That made
+          long-range dependencies and parallel training harder.
+        </aside>
+        <div class="content-stack">
+          <h2>What problem did attention solve?</h2>
+          <p>
+            In language, a word is rarely understood alone. In “the bank raised rates,” the
+            meaning of <strong>bank</strong> depends on <strong>raised</strong> and
+            <strong>rates</strong>. Older recurrent models carried context through a sequential
+            hidden state. That worked, but it created a narrow communication channel and limited
+            parallelism.
+          </p>
+          <p>
+            The Transformer moved the center of computation from “read one token, update state”
+            to “let every token look at relevant tokens directly.” The model still learns from
+            data, but the architecture gives it an efficient way to route information across a
+            sequence.
+          </p>
+          <div class="wide-visual flow" aria-label="Attention flow">
+            <div class="flow-block">
+              <strong>Tokens</strong>
+              Text is split into discrete pieces.
+            </div>
+            <div class="flow-block">
+              <strong>Embeddings</strong>
+              Each token becomes a vector.
+            </div>
+            <div class="flow-block">
+              <strong>Attention</strong>
+              Tokens compare against tokens.
+            </div>
+            <div class="flow-block">
+              <strong>New representations</strong>
+              Context is mixed into each token.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="intuition" class="lesson-section">
+        <aside>
+          Think of attention as learned retrieval. A token asks a query, compares it with keys,
+          and blends values from the tokens that match.
+        </aside>
+        <div class="content-stack">
+          <h2>The core intuition</h2>
+          <p>
+            Each token produces three vectors: a <strong>query</strong>, a <strong>key</strong>,
+            and a <strong>value</strong>. The query describes what the current token is looking
+            for. Keys describe what each token offers. Values contain the information to copy or
+            blend if a key is relevant.
+          </p>
+          <div class="two-col">
+            <div class="note-panel">
+              <h3>Database analogy</h3>
+              <p>
+                Query-key similarity decides where to read. The value vectors are the content
+                that gets read. Softmax turns raw scores into mixing weights.
+              </p>
+            </div>
+            <div class="note-panel">
+              <h3>Language analogy</h3>
+              <p>
+                A pronoun may attend strongly to a name. A verb may attend to its subject.
+                A technical term may attend to a definition several tokens earlier.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="mechanism" class="lesson-section">
+        <aside>
+          This is the central equation. It appears simple because the complexity is learned in
+          the projection matrices that create Q, K, and V.
+        </aside>
+        <div class="content-stack">
+          <h2>Scaled dot-product attention</h2>
+          <p>
+            Given matrices Q, K, and V, attention computes similarity scores, scales them,
+            normalizes them, then uses the normalized weights to blend values.
+          </p>
+          <div class="formula" aria-label="Scaled dot-product attention formula">
+            Attention(Q, K, V) = softmax((Q K^T) / sqrt(d_k)) V
+          </div>
+          <p>
+            The division by <code>sqrt(d_k)</code> keeps dot products from growing too large
+            as vector dimension increases. Without scaling, softmax can become too sharp early,
+            which makes learning less stable.
+          </p>
+          <pre class="code-block"><code>import numpy as np
+
+def softmax(x, axis=-1):
+    x = x - x.max(axis=axis, keepdims=True)
+    exp = np.exp(x)
+    return exp / exp.sum(axis=axis, keepdims=True)
+
+def attention(q, k, v):
+    dk = q.shape[-1]
+    weights = softmax(q @ k.T / np.sqrt(dk), axis=-1)
+    return weights @ v, weights</code></pre>
+        </div>
+      </section>
+
+      <section id="interactive" class="lesson-section">
+        <aside>
+          Move the sliders to see how a token’s attention distribution changes. The selected
+          row is the token doing the looking.
+        </aside>
+        <div class="content-stack">
+          <h2>Interactive attention weights</h2>
+          <div class="interactive">
+            <div class="control-panel">
+              <h3>Query controls</h3>
+              <p>
+                This toy model uses hand-written token features. Changing the sliders changes
+                what the selected token asks for.
+              </p>
+              <label>
+                Selected query token
+                <select id="tokenSelect">
+                  <option value="0">The</option>
+                  <option value="1">bank</option>
+                  <option value="2">raised</option>
+                  <option value="3">rates</option>
+                </select>
+              </label>
+              <label>
+                Finance feature
+                <input id="financeSlider" type="range" min="-2" max="2" value="1" step="0.1" />
+              </label>
+              <label>
+                Action feature
+                <input id="actionSlider" type="range" min="-2" max="2" value="0.4" step="0.1" />
+              </label>
+              <label>
+                Position feature
+                <input id="positionSlider" type="range" min="-2" max="2" value="-0.2" step="0.1" />
+              </label>
+            </div>
+            <div class="matrix-panel">
+              <div class="matrix-title">
+                <span>Attention matrix</span>
+                <span id="selectedLabel">Query: The</span>
+              </div>
+              <div id="matrix" class="matrix" aria-live="polite"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="multihead" class="lesson-section">
+        <aside>
+          One attention pattern is not enough. Multi-head attention lets the model learn several
+          routing patterns in parallel.
+        </aside>
+        <div class="content-stack">
+          <h2>Why multi-head attention?</h2>
+          <p>
+            A single attention head produces one set of comparisons. Language often needs many
+            comparisons at once: syntactic roles, coreference, local phrase structure, long-range
+            topic links, formatting boundaries, and more. Multi-head attention runs several
+            attention operations with different learned projections, then concatenates and mixes
+            the results.
+          </p>
+          <div class="wide-visual flow" aria-label="Multi-head attention">
+            <div class="flow-block">
+              <strong>Head A</strong>
+              Can learn local phrase links.
+            </div>
+            <div class="flow-block">
+              <strong>Head B</strong>
+              Can learn subject-verb signals.
+            </div>
+            <div class="flow-block">
+              <strong>Head C</strong>
+              Can learn topic or entity links.
+            </div>
+            <div class="flow-block">
+              <strong>Output projection</strong>
+              Mixes all heads back together.
+            </div>
+          </div>
+          <p>
+            Important caveat: individual heads are not guaranteed to map cleanly to human-readable
+            grammar. Some are interpretable; others are distributed features useful to the model.
+          </p>
+        </div>
+      </section>
+
+      <section id="position" class="lesson-section">
+        <aside>
+          Attention alone sees a set of tokens. Positional information tells the model where each
+          token sits in the sequence.
+        </aside>
+        <div class="content-stack">
+          <h2>Why positional encoding exists</h2>
+          <p>
+            Self-attention compares tokens by content. If we removed position completely, the
+            model would have a weak sense of word order. “Dog bites man” and “man bites dog”
+            use the same words, but the order changes the meaning.
+          </p>
+          <p>
+            The original Transformer added sinusoidal positional encodings to token embeddings.
+            Modern LLMs often use other position methods, such as learned position embeddings or
+            rotary position embeddings, but the purpose is the same: make order available to the
+            attention computation.
+          </p>
+          <div class="formula">
+            token representation = token embedding + position information
+          </div>
+        </div>
+      </section>
+
+      <section id="history" class="lesson-section">
+        <aside>
+          Historical point: the original 2017 Transformer was an encoder-decoder translation
+          model, not yet the decoder-only chat model shape people now associate with GPT systems.
+        </aside>
+        <div class="content-stack">
+          <h2>Historical importance</h2>
+          <p>
+            The 2017 Transformer paper showed that sequence transduction could be done without
+            recurrence or convolution as the central mechanism. That mattered because it improved
+            parallel training and made it easier to scale sequence models. Later systems adapted
+            the Transformer into encoder-only models, decoder-only language models, multimodal
+            systems, and production inference stacks.
+          </p>
+          <p>
+            Closed frontier models do not usually disclose complete internals. When future lessons
+            discuss GPT-family or GPT-5.5-like systems, the course will separate public facts,
+            open-model evidence, common industry patterns, and clearly marked inference.
+          </p>
+        </div>
+      </section>
+
+      <section id="quiz" class="lesson-section">
+        <aside>
+          These are oral-style prompts. Answer them in chat when you want me to grade your
+          understanding and adapt the next lesson.
+        </aside>
+        <div class="content-stack">
+          <h2>End-of-lesson prompts</h2>
+          <div class="quiz-panel">
+            <h3>Explain it back</h3>
+            <ol>
+              <li>Explain self-attention to a programmer who knows vectors but not Transformers.</li>
+              <li>Why are Q, K, and V separated instead of using the same vector for everything?</li>
+              <li>What does the softmax do in attention?</li>
+              <li>Why is the dot product scaled by <code>sqrt(d_k)</code>?</li>
+              <li>Why does attention need positional information?</li>
+              <li>What problem does multi-head attention solve?</li>
+            </ol>
+            <textarea id="scratch" placeholder="Draft your answer here, then send it to the agent for review."></textarea>
+            <button id="saveDraft" type="button">Keep draft in this browser</button>
+            <div id="draftFeedback" class="feedback" role="status"></div>
+          </div>
+          <div class="exercise-panel">
+            <h3>Tiny coding task</h3>
+            <p>
+              Open <code>exercises/lesson01_attention_numpy.py</code>. Implement softmax and
+              scaled dot-product attention using NumPy. The task is CPU-only and intentionally
+              small. When done, run:
+            </p>
+            <pre class="code-block"><code>python3 exercises/lesson01_attention_numpy.py</code></pre>
+          </div>
+        </div>
+      </section>
+
+      <section id="sources" class="lesson-section">
+        <aside>
+          Sources used for this lesson. Later lessons will add model reports, open-model docs,
+          and system papers where relevant.
+        </aside>
+        <div class="content-stack">
+          <h2>Sources and further reading</h2>
+          <ul class="sources">
+            <li>
+              Vaswani et al., <a href="https://arxiv.org/abs/1706.03762">“Attention Is All You Need”</a>,
+              arXiv, 2017. Primary source for the Transformer architecture and scaled dot-product attention.
+            </li>
+            <li>
+              Harvard NLP, <a href="https://nlp.seas.harvard.edu/2018/04/03/attention.html">“The Annotated Transformer”</a>,
+              2018. Useful implementation-oriented explanation of the original paper.
+            </li>
+            <li>
+              Jay Alammar, <a href="https://jalammar.github.io/illustrated-transformer/">“The Illustrated Transformer”</a>.
+              Visual explanation that is helpful after this lesson’s mechanism overview.
+            </li>
+            <li>
+              NeurIPS proceedings,
+              <a href="https://papers.neurips.cc/paper/7181-attention-is-all-you-need">paper record for “Attention Is All You Need”</a>.
+            </li>
+          </ul>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      const tokens = ["The", "bank", "raised", "rates"];
+      const baseKeys = [
+        [0.1, -0.4, -0.9],
+        [1.8, -0.1, -0.2],
+        [0.3, 1.5, 0.25],
+        [1.6, 0.9, 0.8],
+      ];
+      const tokenSelect = document.querySelector("#tokenSelect");
+      const financeSlider = document.querySelector("#financeSlider");
+      const actionSlider = document.querySelector("#actionSlider");
+      const positionSlider = document.querySelector("#positionSlider");
+      const matrix = document.querySelector("#matrix");
+      const selectedLabel = document.querySelector("#selectedLabel");
+
+      function softmax(values) {
+        const max = Math.max(...values);
+        const exps = values.map((value) => Math.exp(value - max));
+        const total = exps.reduce((sum, value) => sum + value, 0);
+        return exps.map((value) => value / total);
+      }
+
+      function score(query, key) {
+        return query.reduce((sum, value, index) => sum + value * key[index], 0) / Math.sqrt(query.length);
+      }
+
+      function renderMatrix() {
+        const selected = Number(tokenSelect.value);
+        const query = [
+          Number(financeSlider.value),
+          Number(actionSlider.value),
+          Number(positionSlider.value),
+        ];
+        selectedLabel.textContent = `Query: ${tokens[selected]}`;
+        const rows = tokens.map((token, rowIndex) => {
+          const rowQuery = rowIndex === selected ? query : baseKeys[rowIndex];
+          return softmax(baseKeys.map((key) => score(rowQuery, key)));
+        });
+
+        matrix.innerHTML = `
+          <div class="matrix-head">
+            <span></span>
+            ${tokens.map((token) => `<span>${token}</span>`).join("")}
+          </div>
+          ${rows
+            .map(
+              (row, rowIndex) => `
+                <div class="matrix-row">
+                  <span class="matrix-label">${tokens[rowIndex]}</span>
+                  ${row
+                    .map((value) => `<span class="cell" style="--a:${0.18 + value * 1.8}">${value.toFixed(2)}</span>`)
+                    .join("")}
+                </div>
+              `,
+            )
+            .join("")}
+        `;
+      }
+
+      [tokenSelect, financeSlider, actionSlider, positionSlider].forEach((control) => {
+        control.addEventListener("input", renderMatrix);
+      });
+      renderMatrix();
+
+      const scratch = document.querySelector("#scratch");
+      const saveDraft = document.querySelector("#saveDraft");
+      const draftFeedback = document.querySelector("#draftFeedback");
+      const saved = localStorage.getItem("lesson01Scratch");
+      if (saved) scratch.value = saved;
+      saveDraft.addEventListener("click", () => {
+        localStorage.setItem("lesson01Scratch", scratch.value);
+        draftFeedback.textContent = "Draft saved locally in this browser.";
+      });
+    </script>
+  </body>
+</html>

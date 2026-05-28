@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Modern LLM Course</title>
+    <link rel="stylesheet" href="assets/styles.css" />
+  </head>
+  <body class="dashboard">
+    <header class="topbar">
+      <a class="brand" href="index.html">Modern LLM Course</a>
+      <nav aria-label="Course navigation">
+        <a href="lessons/01-attention-is-all-you-need/index.html">Lesson 1</a>
+        <a href="#path">Path</a>
+        <a href="#contract">Contract</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero course-hero">
+        <div class="hero-copy">
+          <p class="eyebrow">Adaptive interactive textbook</p>
+          <h1>From self-attention to frontier LLM systems.</h1>
+          <p>
+            A lesson-by-lesson path for understanding modern language models deeply enough
+            to read technical writing, explain mechanisms, and prepare for research,
+            interviews, and product work.
+          </p>
+          <a class="primary-action" href="lessons/01-attention-is-all-you-need/index.html">
+            Start Lesson 1
+          </a>
+        </div>
+        <div class="hero-visual" aria-hidden="true">
+          <div class="token-row">
+            <span>The</span><span>model</span><span>looks</span><span>back</span>
+          </div>
+          <div class="attention-plane">
+            <span style="--x: 12%; --y: 18%; --s: 0.9"></span>
+            <span style="--x: 34%; --y: 42%; --s: 1.1"></span>
+            <span style="--x: 62%; --y: 30%; --s: 0.8"></span>
+            <span style="--x: 78%; --y: 64%; --s: 1.2"></span>
+            <i style="--r: 12deg"></i>
+            <i style="--r: -21deg"></i>
+            <i style="--r: 43deg"></i>
+          </div>
+        </div>
+      </section>
+
+      <section id="contract" class="band">
+        <div class="section-heading">
+          <p class="eyebrow">Learning contract</p>
+          <h2>What this project will do</h2>
+        </div>
+        <div class="four-up">
+          <article>
+            <h3>Teach Mechanisms</h3>
+            <p>Start from intuition, then move into visual derivation and practical equations.</p>
+          </article>
+          <article>
+            <h3>Stay Current</h3>
+            <p>Use primary papers, model reports, engineering blogs, and clearly marked uncertainty.</p>
+          </article>
+          <article>
+            <h3>Test Understanding</h3>
+            <p>Use oral explanation prompts, milestone exams, and small CPU-friendly coding tasks.</p>
+          </article>
+          <article>
+            <h3>Adapt By Conversation</h3>
+            <p>Future lessons should react to your questions, requirements, and already-taught topics.</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="path" class="path-section">
+        <div class="section-heading">
+          <p class="eyebrow">Initial path</p>
+          <h2>Build the Transformer from attention upward</h2>
+        </div>
+        <ol class="timeline">
+          <li>
+            <span>01</span>
+            <div>
+              <h3><a href="lessons/01-attention-is-all-you-need/index.html">Attention Is All You Need: The Core Ideas</a></h3>
+              <p>Self-attention, scaled dot-product attention, multi-head attention, and positional encoding.</p>
+            </div>
+          </li>
+          <li>
+            <span>02</span>
+            <div>
+              <h3>Transformer Block Anatomy</h3>
+              <p>Residual paths, layer norm, feed-forward networks, masks, and why depth works.</p>
+            </div>
+          </li>
+          <li>
+            <span>03</span>
+            <div>
+              <h3>Decoder-Only LLMs</h3>
+              <p>Token prediction, causal masking, logits, sampling, and the first practical GPT mental model.</p>
+            </div>
+          </li>
+          <li>
+            <span>04</span>
+            <div>
+              <h3>Milestone Exam: Attention To Decoder Block</h3>
+              <p>Generated after feedback from Lessons 1-3, mixing conceptual, math, and coding work.</p>
+            </div>
+          </li>
+        </ol>
+      </section>
+    </main>
+  </body>
+</html>
